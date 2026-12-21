@@ -29,8 +29,8 @@ export class Cache<T> {
    * @param data Data to store
    */
   set(key: string, data: T): void {
-    // Evict oldest entry if cache is full
-    if (this.cache.size >= this.maxSize) {
+    // Evict oldest entry if cache is full and inserting a new key
+    if (!this.cache.has(key) && this.cache.size >= this.maxSize) {
       const oldestKey = this.findOldestEntry();
       if (oldestKey) this.cache.delete(oldestKey);
     }
@@ -79,7 +79,7 @@ export class Cache<T> {
    */
   private findOldestEntry(): string | null {
     let oldestKey: string | null = null;
-    let oldestTime = Date.now();
+    let oldestTime = Infinity;
     
     for (const [key, entry] of this.cache.entries()) {
       if (entry.timestamp < oldestTime) {
